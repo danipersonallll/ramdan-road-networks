@@ -34,16 +34,19 @@ def solve(data):
         for h in hubs:
             if dist[h] > 0:
                 dist[h] = 0; heappush(heap, h)
+        push = heappush; pop = heappop
         while heap:
-            packed = heappop(heap)
+            packed = pop(heap)
             d = packed >> 13; u = packed & 8191
             if d != dist[u]:
                 continue
+            # Local bindings only: the inner edge loop is the hot path
+            # on the 32-network tests, attribute/global lookups add up.
             for j in range(start[u], start[u + 1]):
                 v = adj_v[j]; nd = d + adj_w[j]
                 if nd < dist[v]:
                     dist[v] = nd
-                    heappush(heap, (nd << 13) | v)
+                    push(heap, (nd << 13) | v)
         cnt = 0; total = 0
         for d in dist:
             if d != INF:
